@@ -1,10 +1,10 @@
 # Problem Set 4C
-# Name: <your name here>
+# Name: Đoàn Khánh Duy
 # Collaborators:
 # Time Spent: x:xx
 
 import string
-from ps4a import get_permutations
+# from ps4a import get_permutations
 
 ### HELPER CODE ###
 def load_words(file_name):
@@ -47,11 +47,36 @@ def is_word(word_list, word):
     word = word.lower()
     word = word.strip(" !@#$%^&*()-_+={}[]|\:;'<>?,./\"")
     return word in word_list
+def get_permutations(sequence):
+    '''
+    Generates all permutations of a given string
+
+    sequence (string): an arbitrary string to permute. Assume that it is a
+    non-empty string.
+
+    Returns: a list of all permutations of sequence
+
+    Example:
+    >>> get_permutations('abc')
+    ['abc', 'acb', 'bac', 'bca', 'cab', 'cba']
+    '''
+    if len(sequence) == 1:
+        return [sequence]
+    else:
+        perm_list = [] # empty list that will store current permutations
+        for i in range(len(sequence)):
+            current_char = sequence[i]
+            remaining_chars = sequence[:i] + sequence[i+1:]
+            for p in get_permutations(remaining_chars):
+                perm_list.append(current_char + p)
+        return perm_list
 
 
 ### END HELPER CODE ###
 
-WORDLIST_FILENAME = 'words.txt'
+import os
+WORDLIST_FILENAME = os.path.join(os.path.dirname(__file__), 'words.txt')
+
 
 # you may find these constants helpful
 VOWELS_LOWER = 'aeiou'
@@ -70,7 +95,8 @@ class SubMessage(object):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        self.message_text = text
+        self.valid_words = load_words(WORDLIST_FILENAME)
     
     def get_message_text(self):
         '''
@@ -78,7 +104,7 @@ class SubMessage(object):
         
         Returns: self.message_text
         '''
-        pass #delete this line and replace with your code here
+        return self.message_text
 
     def get_valid_words(self):
         '''
@@ -87,7 +113,7 @@ class SubMessage(object):
         
         Returns: a COPY of self.valid_words
         '''
-        pass #delete this line and replace with your code here
+        return self.valid_words.copy()
                 
     def build_transpose_dict(self, vowels_permutation):
         '''
@@ -108,9 +134,16 @@ class SubMessage(object):
         Returns: a dictionary mapping a letter (string) to 
                  another letter (string). 
         '''
-        
-        pass #delete this line and replace with your code here
-    
+        transpose_dict={}
+        for i in range(len(VOWELS_LOWER)):
+            transpose_dict[VOWELS_LOWER[i]] = vowels_permutation[i]
+            transpose_dict[VOWELS_UPPER[i]] = vowels_permutation[i].upper()
+
+        for i in range(len(CONSONANTS_LOWER)):
+            transpose_dict[CONSONANTS_LOWER[i]] = CONSONANTS_LOWER[i]
+            transpose_dict[CONSONANTS_UPPER[i]] = CONSONANTS_UPPER[i]
+
+        return transpose_dict
     def apply_transpose(self, transpose_dict):
         '''
         transpose_dict (dict): a transpose dictionary
@@ -119,7 +152,13 @@ class SubMessage(object):
         on the dictionary
         '''
         
-        pass #delete this line and replace with your code here
+        cipher =''
+        for c in self.message_text:
+            if c in transpose_dict:
+                cipher += transpose_dict[c]
+            else:
+                cipher+=c
+        return cipher
         
 class EncryptedSubMessage(SubMessage):
     def __init__(self, text):
@@ -132,7 +171,8 @@ class EncryptedSubMessage(SubMessage):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        self.message_text = text
+        self.valid_words = load_words(WORDLIST_FILENAME)
 
     def decrypt_message(self):
         '''
@@ -152,7 +192,19 @@ class EncryptedSubMessage(SubMessage):
         
         Hint: use your function from Part 4A
         '''
-        pass #delete this line and replace with your code here
+        for perm in get_permutations(VOWELS_LOWER):
+            transpose_dict = self.build_transpose_dict(perm)
+            decrypted_message = self.apply_transpose(transpose_dict)
+
+            words = decrypted_message.split(' ')
+            valid_word = 0
+
+            for word in words:
+                if is_word(self.valid_words, word):
+                    valid_word += 1
+            if valid_word == len(words):
+                return decrypted_message
+        return self.message_text
     
 
 if __name__ == '__main__':

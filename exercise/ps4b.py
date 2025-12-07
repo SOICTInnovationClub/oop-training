@@ -1,5 +1,5 @@
 # Problem Set 4B
-# Name: <your name here>
+# Name: <Luu Hai Dang - 202516533>
 # Collaborators:
 # Time Spent: x:xx
 
@@ -57,7 +57,7 @@ def get_story_string():
 
 ### END HELPER CODE ###
 
-WORDLIST_FILENAME = 'words.txt'
+WORDLIST_FILENAME = r"D:\sinno\oop-training\exercise\words.txt"
 
 class Message(object):
     def __init__(self, text):
@@ -70,7 +70,9 @@ class Message(object):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        self.message_text = text
+        self.valid_words = load_words(WORDLIST_FILENAME)    
 
     def get_message_text(self):
         '''
@@ -78,7 +80,8 @@ class Message(object):
         
         Returns: self.message_text
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        return self.message_text
 
     def get_valid_words(self):
         '''
@@ -87,7 +90,8 @@ class Message(object):
         
         Returns: a COPY of self.valid_words
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        return self.valid_words.copy()
 
     def build_shift_dict(self, shift):
         '''
@@ -103,7 +107,20 @@ class Message(object):
         Returns: a dictionary mapping a letter (string) to 
                  another letter (string). 
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        dict = {}
+
+        for i, ch in enumerate(string.ascii_lowercase):
+            i_new = (i + shift) % 26
+            ch_new = string.ascii_lowercase[i_new]
+            dict[ch] = ch_new
+        
+        for i, ch in enumerate(string.ascii_uppercase):
+            i_new = (i + shift) % 26
+            ch_new = string.ascii_uppercase[i_new]
+            dict[ch] = ch_new
+        
+        return dict
 
     def apply_shift(self, shift):
         '''
@@ -117,7 +134,18 @@ class Message(object):
         Returns: the message text (string) in which every character is shifted
              down the alphabet by the input shift
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        dict = self.build_shift_dict(shift)
+        change = []
+
+        for ch in self.get_message_text():
+            if ch in dict.keys():
+                change.append(dict[ch])
+            else:
+                change.append(ch)
+        
+        return "".join(change)
+
 
 class PlaintextMessage(Message):
     def __init__(self, text, shift):
@@ -135,7 +163,15 @@ class PlaintextMessage(Message):
             self.message_text_encrypted (string, created using shift)
 
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+
+        super().__init__(text)
+
+        self.shift = shift
+
+        self.encryption_dict = self.build_shift_dict(shift)
+
+        self.message_text_encrypted = self.apply_shift(shift)
 
     def get_shift(self):
         '''
@@ -143,7 +179,8 @@ class PlaintextMessage(Message):
         
         Returns: self.shift
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        return self.shift
 
     def get_encryption_dict(self):
         '''
@@ -151,7 +188,8 @@ class PlaintextMessage(Message):
         
         Returns: a COPY of self.encryption_dict
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        return self.encryption_dict.copy()
 
     def get_message_text_encrypted(self):
         '''
@@ -159,7 +197,8 @@ class PlaintextMessage(Message):
         
         Returns: self.message_text_encrypted
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        return self.message_text_encrypted
 
     def change_shift(self, shift):
         '''
@@ -171,7 +210,12 @@ class PlaintextMessage(Message):
 
         Returns: nothing
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        self.shift = shift
+
+        self.encryption_dict = self.build_shift_dict(shift)
+
+        self.message_text_encrypted = self.apply_shift(shift)
 
 
 class CiphertextMessage(Message):
@@ -185,7 +229,8 @@ class CiphertextMessage(Message):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+        super().__init__(text)
 
     def decrypt_message(self):
         '''
@@ -203,7 +248,32 @@ class CiphertextMessage(Message):
         Returns: a tuple of the best shift value used to decrypt the message
         and the decrypted message text using that shift value
         '''
-        pass #delete this line and replace with your code here
+        #pass #delete this line and replace with your code here
+
+        valids_words = self.get_valid_words()
+        best_shift = 0
+        max_valid_words = -1
+
+        decrypted_message = ""
+
+        for shift in range(26):
+
+            text = self.apply_shift(shift)
+
+            words = text.split()
+            cur = 0
+
+            for word in words:
+                if word in valids_words: cur += 1
+
+            if cur > max_valid_words:
+                max_valid_words = cur
+                best_shift = shift
+                decrypted_message = text
+    
+        return (best_shift, decrypted_message)
+
+        
 
 if __name__ == '__main__':
 
@@ -221,4 +291,24 @@ if __name__ == '__main__':
 
     #TODO: best shift value and unencrypted story 
     
-    pass #delete this line and replace with your code here
+    #pass #delete this line and replace with your code here
+
+    plaintext = PlaintextMessage('hello', 2)
+    print('Expected Output: jgnnq')
+    print('Actual Output:', plaintext.get_message_text_encrypted())
+
+    '''
+    output: 
+    Expected Output: jgnnq
+    Actual Output: jgnnq
+    '''
+
+    ciphertext = CiphertextMessage('jgnnq')
+    print('Expected Output:', (24, 'hello'))
+    print('Actual Output:', ciphertext.decrypt_message())
+
+    '''
+    output:
+    Expected Output: (24, 'hello')
+    Actual Output: (24, 'hello')
+    '''

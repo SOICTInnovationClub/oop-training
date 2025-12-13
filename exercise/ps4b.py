@@ -70,7 +70,8 @@ class Message(object):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        self.message_text = text
+        self.valid_words = load_words(WORDLIST_FILENAME)
 
     def get_message_text(self):
         '''
@@ -78,7 +79,7 @@ class Message(object):
         
         Returns: self.message_text
         '''
-        pass #delete this line and replace with your code here
+        return self.message_text
 
     def get_valid_words(self):
         '''
@@ -87,7 +88,7 @@ class Message(object):
         
         Returns: a COPY of self.valid_words
         '''
-        pass #delete this line and replace with your code here
+        return self.valid_words[:]
 
     def build_shift_dict(self, shift):
         '''
@@ -103,7 +104,15 @@ class Message(object):
         Returns: a dictionary mapping a letter (string) to 
                  another letter (string). 
         '''
-        pass #delete this line and replace with your code here
+        shift_dict = {}
+        lower_keys = string.ascii_lowercase
+        upper_keys = string.ascii_uppercase
+
+        for i in range(26):
+            shift_dict[lower_keys[i]] = lower_keys[(i+shift) % 26]
+            shift_dict[upper_keys[i]] = upper_keys[(i+shift) % 26]
+        
+        return shift_dict
 
     def apply_shift(self, shift):
         '''
@@ -117,7 +126,16 @@ class Message(object):
         Returns: the message text (string) in which every character is shifted
              down the alphabet by the input shift
         '''
-        pass #delete this line and replace with your code here
+        mapping = self.build_shift_dict(shift)
+        new_text = []
+
+        for char in self.message_text:
+            if char in mapping:
+                new_text.append(mapping[char])
+            else:
+                new_text.append(char)
+        
+        return "".join(new_text)
 
 class PlaintextMessage(Message):
     def __init__(self, text, shift):
@@ -135,7 +153,10 @@ class PlaintextMessage(Message):
             self.message_text_encrypted (string, created using shift)
 
         '''
-        pass #delete this line and replace with your code here
+        Message.__init__(self, text)
+        self.shift = shift
+        self.encryption_dict = self.build_shift_dict(shift)
+        self.message_text_encrypted = self.apply_shift(shift)
 
     def get_shift(self):
         '''
@@ -143,7 +164,7 @@ class PlaintextMessage(Message):
         
         Returns: self.shift
         '''
-        pass #delete this line and replace with your code here
+        return self.shift
 
     def get_encryption_dict(self):
         '''
@@ -151,7 +172,7 @@ class PlaintextMessage(Message):
         
         Returns: a COPY of self.encryption_dict
         '''
-        pass #delete this line and replace with your code here
+        return self.encryption_dict.copy()
 
     def get_message_text_encrypted(self):
         '''
@@ -159,7 +180,7 @@ class PlaintextMessage(Message):
         
         Returns: self.message_text_encrypted
         '''
-        pass #delete this line and replace with your code here
+        return self.message_text_encrypted
 
     def change_shift(self, shift):
         '''
@@ -171,8 +192,9 @@ class PlaintextMessage(Message):
 
         Returns: nothing
         '''
-        pass #delete this line and replace with your code here
-
+        self.shift = shift
+        self.encryption_dict = self.build_shift_dict(shift)
+        self.message_text_encrypted = self.apply_shift(shift)
 
 class CiphertextMessage(Message):
     def __init__(self, text):
@@ -185,7 +207,7 @@ class CiphertextMessage(Message):
             self.message_text (string, determined by input text)
             self.valid_words (list, determined using helper function load_words)
         '''
-        pass #delete this line and replace with your code here
+        Message.__init__(self, text)
 
     def decrypt_message(self):
         '''
@@ -203,22 +225,53 @@ class CiphertextMessage(Message):
         Returns: a tuple of the best shift value used to decrypt the message
         and the decrypted message text using that shift value
         '''
-        pass #delete this line and replace with your code here
+        build_shift = 0
+        max_valid_words = 0
+        best_decrypted_text = ""
+
+        for s in range(26):
+            decrypted_candidate = self.apply_shift(s)
+            
+            words = decrypted_candidate.split(' ')
+            valid_count = 0
+
+            for word in words:
+                if is_word(self.valid_words, word):
+                    valid_count += 1
+
+                if valid_count > max_valid_words:
+                    max_valid_words = valid_count
+                    best_shift = s
+                    best_decrypted_text = decrypted_candidate
+        
+        return (best_shift, best_decrypted_text)
 
 if __name__ == '__main__':
 
 #    #Example test case (PlaintextMessage)
-#    plaintext = PlaintextMessage('hello', 2)
-#    print('Expected Output: jgnnq')
-#    print('Actual Output:', plaintext.get_message_text_encrypted())
+    print("--- Testing PlaintextMessage ---")
+    plaintext = PlaintextMessage('hello', 2)
+    print('Expected Output: jgnnq')
+    print('Actual Output:', plaintext.get_message_text_encrypted())
 #
 #    #Example test case (CiphertextMessage)
-#    ciphertext = CiphertextMessage('jgnnq')
-#    print('Expected Output:', (24, 'hello'))
-#    print('Actual Output:', ciphertext.decrypt_message())
+    print("\n--- Testing CiphertextMessage ---")
+    ciphertext = CiphertextMessage('jgnnq')
+    print('Expected Output:', (24, 'hello'))
+    print('Actual Ouput:', ciphertext.decrypt_message())
 
-    #TODO: WRITE YOUR TEST CASES HERE
+    print("\n--- Custom Test Case ---")
+    p_text = PlaintextMessage('Hello world!', 5)
+    print("Original:", p_text.get_message_text_encrypted())
+    print("Encrypted (Shift 5):", p_text.get_message_text_encrypted())
 
-    #TODO: best shift value and unencrypted story 
-    
-    pass #delete this line and replace with your code here
+    c_text = CiphertextMessage(p_text.get_message_text_encrypted())
+    print("Decrypted:", c_text.decrypt_message())
+
+    print("\n--- Decrypting Story ---")
+    story_text = get_story_string()
+    story_cipher = CiphertextMessage(story_text)
+    result = story_cipher.decrypt_message()
+
+    print("Best Shift:", result[0])
+    print("Decrypted Story:\n", result[1])
